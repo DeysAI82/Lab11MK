@@ -1,5 +1,7 @@
-﻿using Lab9MK.Models;
+﻿using Lab9MK.Data;
+using Lab9MK.Models;
 using Lab9MK.Services;
+using Microsoft.EntityFrameworkCore;
 using System.Collections.ObjectModel;
 
 namespace Lab9MK.ViewModels
@@ -7,8 +9,13 @@ namespace Lab9MK.ViewModels
 
     public class ContactsListViewModel : ObservableObject
     {
+
+        private readonly PhoneBookDbDeys2307g1Context _context;
+        public ObservableCollection<Contact> Contacts { get; set; }
+
+        
+
         private readonly IDialogService _dialogService;
-        public ObservableCollection<Contact> Contacts { get; } = new();
 
         private string _name = "";
         public string Name
@@ -34,8 +41,11 @@ namespace Lab9MK.ViewModels
         public RelayCommand AddCommand { get; }
         public RelayCommand DeleteCommand { get; }
 
-        public ContactsListViewModel(IDialogService dialogService)
+        public ContactsListViewModel(PhoneBookDbDeys2307g1Context context, IDialogService dialogService)
         {
+            _context = context;
+            Contacts = new ObservableCollection<Contact>(
+            _context.Contacts.ToList()); //один из вариантов
             _dialogService = dialogService;
 
             AddCommand = new RelayCommand(Add, CanAdd);
